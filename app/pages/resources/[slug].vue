@@ -271,7 +271,7 @@ const categoryLabel = computed(() => {
 </script>
 
 <template>
-  <div v-if="resource" class="mx-auto max-w-5xl px-4 py-8 space-y-6">
+  <div v-if="resource" class="mx-auto max-w-5xl px-4 pt-8 pb-0 space-y-6">
 
     <!-- Resource heading + doc info -->
     <section class="space-y-4">
@@ -378,8 +378,8 @@ const categoryLabel = computed(() => {
       <div
         v-else
         :class="expanded
-          ? 'fixed inset-0 z-100 flex flex-col bg-default'
-          : 'flex flex-col rounded-lg border border-default overflow-hidden'"
+          ? 'fixed inset-x-0 top-0 z-100 flex h-dvh flex-col bg-default p-0 m-0'
+          : 'flex flex-col rounded-t-lg border-x border-t border-default overflow-hidden'"
       >
         <!-- Viewer toolbar -->
         <div
@@ -402,7 +402,7 @@ const categoryLabel = computed(() => {
         </div>
 
         <!-- Viewer body -->
-        <div :class="expanded ? 'min-h-0 flex-1 overflow-auto' : ''">
+        <div :class="expanded ? 'min-h-0 flex-1 overflow-auto p-0 m-0' : ''">
           <NotesViewer :file="file" :class="expanded ? 'h-full' : ''" />
         </div>
       </div>
