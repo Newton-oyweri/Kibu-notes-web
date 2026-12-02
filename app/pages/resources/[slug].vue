@@ -114,7 +114,28 @@ const file = ref<File | null>(null)
 const downloadUrl = ref('')
 const loadError = ref('')
 
+// Expanded (full browser viewport) reading mode
+const expanded = ref(false)
+
+const toggleExpanded = () => {
+  expanded.value = !expanded.value
+}
+
+const onKeydown = (event: KeyboardEvent) => {
+  if (event.key === 'Escape' && expanded.value) {
+    expanded.value = false
+  }
+}
+
+// Lock page scroll behind the expanded viewer
+watch(expanded, (isExpanded) => {
+  if (!import.meta.client) return
+  document.body.style.overflow = isExpanded ? 'hidden' : ''
+})
+
 onMounted(async () => {
+  window.addEventListener('keydown', onKeydown)
+
   if (!resource.value) return
 
   try {
@@ -136,6 +157,11 @@ onMounted(async () => {
 
 onBeforeUnmount(() => {
   if (downloadUrl.value) URL.revokeObjectURL(downloadUrl.value)
+
+  if (import.meta.client) {
+    window.removeEventListener('keydown', onKeydown)
+    document.body.style.overflow = ''
+  }
 })
 
 // SEO
@@ -324,10 +350,8 @@ const categoryLabel = computed(() => {
 
     <USeparator />
 
-     <!-- Unit information -->
+    <!-- Unit information -->
     <section v-if="unit?.description" class="space-y-3">
-      <USeparator />
-
       <h2 class="text-xl font-semibold">
         About {{ unit.title }}
       </h2>
@@ -336,7 +360,6 @@ const categoryLabel = computed(() => {
         {{ unit.description }}
       </p>
     </section>
-
 
     <!-- Document viewer -->
     <section>
@@ -351,9 +374,39 @@ const categoryLabel = computed(() => {
         Loading document...
       </p>
 
-      <NotesViewer v-else :file="file" />
+      <!-- Same element in both modes, so the document never reloads when toggling -->
+      <div
+        v-else
+        :class="expanded
+          ? 'fixed inset-0 z-100 flex flex-col bg-default'
+          : 'flex flex-col rounded-lg border border-default overflow-hidden'"
+      >
+        <!-- Viewer toolbar -->
+        <div
+          class="flex shrink-0 items-center justify-between gap-3 border-b border-default bg-default px-3 py-2"
+        >
+          <p class="min-w-0 truncate text-sm font-medium">
+            {{ resource.title }}
+          </p>
+
+          <UButton
+            color="neutral"
+            variant="outline"
+            size="sm"
+            :icon="expanded ? 'i-lucide-minimize-2' : 'i-lucide-maximize-2'"
+            :label="expanded ? 'Exit full view' : 'Expand'"
+            :aria-label="expanded ? 'Exit full view (Esc)' : 'Expand document to full screen'"
+            :aria-pressed="expanded"
+            @click="toggleExpanded"
+          />
+        </div>
+
+        <!-- Viewer body -->
+        <div :class="expanded ? 'min-h-0 flex-1 overflow-auto' : ''">
+          <NotesViewer :file="file" :class="expanded ? 'h-full' : ''" />
+        </div>
+      </div>
     </section>
 
-   
   </div>
 </template>
