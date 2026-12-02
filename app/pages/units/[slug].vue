@@ -402,7 +402,7 @@ useSeoMeta({
           {{
             searchQuery
               ? 'Try another search term.'
-              : 'There are currently no resources in this category.'
+              : 'Oops Looks like nobody has shared any notes yet.'
           }}
         </p>
 
