@@ -324,6 +324,20 @@ const categoryLabel = computed(() => {
 
     <USeparator />
 
+     <!-- Unit information -->
+    <section v-if="unit?.description" class="space-y-3">
+      <USeparator />
+
+      <h2 class="text-xl font-semibold">
+        About {{ unit.title }}
+      </h2>
+
+      <p class="leading-7 text-muted">
+        {{ unit.description }}
+      </p>
+    </section>
+
+
     <!-- Document viewer -->
     <section>
       <UAlert
@@ -340,18 +354,6 @@ const categoryLabel = computed(() => {
       <NotesViewer v-else :file="file" />
     </section>
 
-    <!-- Unit information -->
-    <section v-if="unit?.description" class="space-y-3">
-      <USeparator />
-
-      <h2 class="text-xl font-semibold">
-        About {{ unit.title }}
-      </h2>
-
-      <p class="leading-7 text-muted">
-        {{ unit.description }}
-      </p>
-    </section>
-
+   
   </div>
 </template>

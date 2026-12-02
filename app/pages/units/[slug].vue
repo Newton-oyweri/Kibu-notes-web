@@ -1,4 +1,3 @@
-
 <script setup lang="ts">
 interface Unit {
   id: string
@@ -14,11 +13,7 @@ interface Resource {
   description: string | null
   topics: string[] | null
   file_name: string
-  file_size: number
-  mime_type: string
   category: string
-  page_count: number | null
-  created_at: string
 }
 
 interface Programme {
@@ -81,11 +76,7 @@ const { data: unitData, error: dataError } = await useAsyncData(
           description,
           topics,
           file_name,
-          file_size,
-          mime_type,
-          category,
-          page_count,
-          created_at
+          category
         `)
         .eq('unit_id', unit.value.id)
         .eq('visibility', 'public')
@@ -167,33 +158,6 @@ const pastPapers = computed(() =>
   filteredResources.value.filter(item => item.category === 'past_papers')
 )
 
-const notesCount = computed(() =>
-  resources.value.filter(item => item.category === 'topics').length
-)
-
-const pastPapersCount = computed(() =>
-  resources.value.filter(item => item.category === 'past_papers').length
-)
-
-const formatFileSize = (bytes: number) => {
-  if (!bytes) return 'Unknown size'
-
-  const units = ['Bytes', 'KB', 'MB', 'GB']
-  const index = Math.min(
-    Math.floor(Math.log(bytes) / Math.log(1024)),
-    units.length - 1
-  )
-
-  return `${(bytes / Math.pow(1024, index)).toFixed(2)} ${units[index]}`
-}
-
-const formatDate = (date: string) =>
-  new Intl.DateTimeFormat('en-KE', {
-    day: 'numeric',
-    month: 'short',
-    year: 'numeric'
-  }).format(new Date(date))
-
 useSeoMeta({
   title: () => unit.value
     ? `${unit.value.title} (${unit.value.code}) Notes and Past Papers | Kibu Notes`
@@ -258,30 +222,6 @@ useSeoMeta({
 
     <USeparator />
 
-    <!-- Resource statistics -->
-    <section class="grid grid-cols-2 gap-3 sm:grid-cols-3">
-      <UCard>
-        <p class="text-2xl font-bold tabular-nums">
-          {{ resources.length }}
-        </p>
-        <p class="text-sm text-muted">Total resources</p>
-      </UCard>
-
-      <UCard>
-        <p class="text-2xl font-bold tabular-nums">
-          {{ notesCount }}
-        </p>
-        <p class="text-sm text-muted">Study notes</p>
-      </UCard>
-
-      <UCard class="col-span-2 sm:col-span-1">
-        <p class="text-2xl font-bold tabular-nums">
-          {{ pastPapersCount }}
-        </p>
-        <p class="text-sm text-muted">Past papers</p>
-      </UCard>
-    </section>
-
     <!-- Resource discovery -->
     <section class="space-y-5">
       <div class="space-y-1">
@@ -334,9 +274,6 @@ useSeoMeta({
       >
         <h3 class="text-lg font-semibold">
           Study notes
-          <span class="text-sm text-muted font-normal">
-            ({{ studyNotes.length }})
-          </span>
         </h3>
 
         <div class="grid gap-3">
@@ -363,16 +300,6 @@ useSeoMeta({
                   >
                     {{ resource.description }}
                   </p>
-
-                  <div class="flex flex-wrap gap-x-3 gap-y-1 text-xs text-muted">
-                    <span>{{ formatFileSize(resource.file_size) }}</span>
-
-                    <span v-if="resource.page_count">
-                      {{ resource.page_count }} pages
-                    </span>
-
-                    <span>{{ formatDate(resource.created_at) }}</span>
-                  </div>
                 </div>
               </div>
 
@@ -414,9 +341,6 @@ useSeoMeta({
       >
         <h3 class="text-lg font-semibold">
           Past papers
-          <span class="text-sm text-muted font-normal">
-            ({{ pastPapers.length }})
-          </span>
         </h3>
 
         <div class="grid gap-3">
@@ -442,16 +366,6 @@ useSeoMeta({
                 >
                   {{ resource.description }}
                 </p>
-
-                <div class="flex flex-wrap gap-x-3 text-xs text-muted">
-                  <span>{{ formatFileSize(resource.file_size) }}</span>
-
-                  <span v-if="resource.page_count">
-                    {{ resource.page_count }} pages
-                  </span>
-
-                  <span>{{ formatDate(resource.created_at) }}</span>
-                </div>
 
                 <div class="flex justify-end pt-2">
                   <UButton
