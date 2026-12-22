@@ -31,6 +31,12 @@ export default defineNuxtConfig({
 
   compatibilityDate: '2026-06-30',
 
+  icon: {
+    serverBundle: {
+      collections: ['lucide']
+    }
+  },
+
   vite: {
     plugins: [fileViewerRenderers({ copyAssets: true })]
   },

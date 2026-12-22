@@ -115,7 +115,7 @@ const downloadUrl = ref('')
 const loadError = ref('')
 
 // Expanded (full browser viewport) reading mode
-const expanded = ref(false)
+const expanded = ref(true)
 
 const toggleExpanded = () => {
   expanded.value = !expanded.value
@@ -131,7 +131,7 @@ const onKeydown = (event: KeyboardEvent) => {
 watch(expanded, (isExpanded) => {
   if (!import.meta.client) return
   document.body.style.overflow = isExpanded ? 'hidden' : ''
-})
+}, { immediate: true })
 
 onMounted(async () => {
   window.addEventListener('keydown', onKeydown)
@@ -271,142 +271,155 @@ const categoryLabel = computed(() => {
 </script>
 
 <template>
-  <div v-if="resource" class="mx-auto max-w-5xl px-4 pt-8 pb-0 space-y-6">
-
-    <!-- Resource heading + doc info -->
-    <section class="space-y-4">
-      <div class="flex flex-wrap items-center justify-between gap-3">
-        <div class="flex flex-wrap items-center gap-2">
-          <UBadge color="primary" variant="subtle">
-            {{ categoryLabel }}
-          </UBadge>
-
-          <UBadge color="neutral" variant="outline">
-            {{ resource.mime_type.split('/').pop()?.toUpperCase() }}
-          </UBadge>
-        </div>
-
-        <UButton
-          v-if="downloadUrl"
-          :href="downloadUrl"
-          :download="resource.file_name"
-          icon="i-lucide-download"
-          label="Download"
-        />
-      </div>
-
-      <h1 class="text-3xl font-bold tracking-tight sm:text-4xl">
-        {{ resource.title }}
-      </h1>
-
-      <p
-        v-if="resource.description"
-        class="text-base leading-7 text-muted"
+  <div
+    v-if="resource"
+    class="mx-auto max-w-7xl px-4 pt-8 pb-0"
+  >
+    <div
+      :class="expanded
+        ? ''
+        : 'grid items-start gap-8 lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)]'"
+    >
+      <!-- Resource details -->
+      <aside
+        v-if="!expanded"
+        class="space-y-6 lg:sticky lg:top-24"
       >
-        {{ resource.description }}
-      </p>
+        <section class="space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-2">
+              <UBadge color="primary" variant="subtle">
+                {{ categoryLabel }}
+              </UBadge>
 
-      <div class="flex flex-wrap gap-x-5 gap-y-2 text-sm text-muted">
-        <span v-if="unit" class="flex items-center gap-1.5">
-          <UIcon name="i-lucide-book-open" />
-          {{ unit.code }} - {{ unit.title }}
-        </span>
+              <UBadge color="neutral" variant="outline">
+                {{ resource.mime_type.split('/').pop()?.toUpperCase() }}
+              </UBadge>
+            </div>
 
-        <span class="flex items-center gap-1.5">
-          <UIcon name="i-lucide-file" />
-          {{ formatFileSize(resource.file_size) }}
-        </span>
+            <UButton
+              v-if="downloadUrl"
+              :href="downloadUrl"
+              :download="resource.file_name"
+              icon="i-lucide-download"
+              label="Download"
+            />
+          </div>
 
-        <span v-if="resource.page_count" class="flex items-center gap-1.5">
-          <UIcon name="i-lucide-files" />
-          {{ resource.page_count }} pages
-        </span>
-
-        <span v-if="formattedDate" class="flex items-center gap-1.5">
-          <UIcon name="i-lucide-calendar" />
-          {{ formattedDate }}
-        </span>
-      </div>
-    </section>
-
-    <!-- Topics covered -->
-    <section v-if="topics.length" class="space-y-3">
-      <h2 class="text-lg font-semibold">
-        Topics covered
-      </h2>
-
-      <div class="flex flex-wrap gap-2">
-        <UBadge
-          v-for="(topic, index) in topics"
-          :key="`${topic}-${index}`"
-          color="neutral"
-          variant="subtle"
-          size="lg"
-        >
-          {{ topic }}
-        </UBadge>
-      </div>
-    </section>
-
-    <USeparator />
-
-    <!-- Unit information -->
-    <section v-if="unit?.description" class="space-y-3">
-      <h2 class="text-xl font-semibold">
-        About {{ unit.title }}
-      </h2>
-
-      <p class="leading-7 text-muted">
-        {{ unit.description }}
-      </p>
-    </section>
-
-    <!-- Document viewer -->
-    <section>
-      <UAlert
-        v-if="loadError"
-        color="error"
-        title="Failed to load file"
-        :description="loadError"
-      />
-
-      <p v-else-if="!file" class="text-muted">
-        Loading document...
-      </p>
-
-      <!-- Same element in both modes, so the document never reloads when toggling -->
-      <div
-        v-else
-        :class="expanded
-          ? 'fixed inset-x-0 top-0 z-100 flex h-dvh flex-col bg-default p-0 m-0'
-          : 'flex flex-col rounded-t-lg border-x border-t border-default overflow-hidden'"
-      >
-        <!-- Viewer toolbar -->
-        <div
-          class="flex shrink-0 items-center justify-between gap-3 border-b border-default bg-default px-3 py-2"
-        >
-          <p class="min-w-0 truncate text-sm font-medium">
+          <h1 class="text-3xl font-bold tracking-tight sm:text-4xl">
             {{ resource.title }}
+          </h1>
+
+          <p
+            v-if="resource.description"
+            class="text-base leading-7 text-muted"
+          >
+            {{ resource.description }}
           </p>
 
-          <UButton
-            color="neutral"
-            variant="outline"
-            size="sm"
-            :icon="expanded ? 'i-lucide-minimize-2' : 'i-lucide-maximize-2'"
-            :label="expanded ? 'Exit full view' : 'Expand'"
-            :aria-label="expanded ? 'Exit full view (Esc)' : 'Expand document to full screen'"
-            :aria-pressed="expanded"
-            @click="toggleExpanded"
-          />
-        </div>
+          <div class="flex flex-wrap gap-x-5 gap-y-2 text-sm text-muted">
+            <span v-if="unit" class="flex items-center gap-1.5">
+              <UIcon name="i-lucide-book-open" />
+              {{ unit.code }} - {{ unit.title }}
+            </span>
 
-        <!-- Viewer body -->
-        <div :class="expanded ? 'min-h-0 flex-1 overflow-auto p-0 m-0' : ''">
-          <NotesViewer :file="file" :class="expanded ? 'h-full' : ''" />
-        </div>
-      </div>
-    </section>
+            <span class="flex items-center gap-1.5">
+              <UIcon name="i-lucide-file" />
+              {{ formatFileSize(resource.file_size) }}
+            </span>
 
+            <span v-if="resource.page_count" class="flex items-center gap-1.5">
+              <UIcon name="i-lucide-files" />
+              {{ resource.page_count }} pages
+            </span>
+
+            <span v-if="formattedDate" class="flex items-center gap-1.5">
+              <UIcon name="i-lucide-calendar" />
+              {{ formattedDate }}
+            </span>
+          </div>
+        </section>
+
+        <section v-if="topics.length" class="space-y-3">
+          <h2 class="text-lg font-semibold">
+            Topics covered
+          </h2>
+
+          <div class="flex flex-wrap gap-2">
+            <UBadge
+              v-for="(topic, index) in topics"
+              :key="`${topic}-${index}`"
+              color="neutral"
+              variant="subtle"
+              size="lg"
+            >
+              {{ topic }}
+            </UBadge>
+          </div>
+        </section>
+
+        <USeparator />
+
+        <section v-if="unit?.description" class="space-y-3">
+          <h2 class="text-xl font-semibold">
+            About {{ unit.title }}
+          </h2>
+
+          <p class="leading-7 text-muted">
+            {{ unit.description }}
+          </p>
+        </section>
+      </aside>
+
+      <!-- Document viewer -->
+      <section class="min-w-0">
+        <!-- Same element in both modes, so the document never reloads when toggling -->
+        <div
+          :class="expanded
+            ? 'fixed inset-x-0 top-0 z-100 flex h-dvh flex-col bg-default p-0 m-0'
+            : 'flex flex-col rounded-t-lg border-x border-t border-default overflow-hidden'"
+        >
+          <!-- Viewer toolbar -->
+          <div
+            class="flex shrink-0 items-center justify-between gap-3 border-b border-default bg-default px-3 py-2"
+          >
+            <p class="min-w-0 truncate text-sm font-medium">
+              {{ resource.title }}
+            </p>
+
+            <UButton
+              color="neutral"
+              variant="outline"
+              size="sm"
+              :icon="expanded ? 'i-lucide-minimize-2' : 'i-lucide-maximize-2'"
+              :label="expanded ? 'Exit full view' : 'Expand'"
+              :aria-label="expanded ? 'Exit full view (Esc)' : 'Expand document to full screen'"
+              :aria-pressed="expanded"
+              @click="toggleExpanded"
+            />
+          </div>
+
+          <!-- Viewer body -->
+          <div :class="expanded ? 'min-h-0 flex-1 overflow-auto p-0 m-0' : ''">
+            <UAlert
+              v-if="loadError"
+              color="error"
+              title="Failed to load file"
+              :description="loadError"
+            />
+
+            <p v-else-if="!file" class="p-4 text-muted">
+              Loading document...
+            </p>
+
+            <LazyNotesViewer
+              v-else
+              :file="file"
+              :expanded="expanded"
+            />
+          </div>
+        </div>
+      </section>
+    </div>
   </div>
 </template>

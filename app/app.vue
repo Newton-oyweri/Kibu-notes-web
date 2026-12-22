@@ -31,7 +31,7 @@ useSeoMeta({
   twitterCard: 'summary_large_image'
 })
 
-const downloadUrl = '/downloads/kibu-notes.apk'
+const downloadUrl = '/api/download-app'
 </script>
 
 <template>
@@ -53,7 +53,7 @@ const downloadUrl = '/downloads/kibu-notes.apk'
 
         <a
           :href="downloadUrl"
-          download
+          download="app-release.apk"
           class="flex flex-col items-center justify-center gap-0.5 rounded-lg px-3 py-1.5 text-primary hover:bg-primary/10 transition-colors"
         >
           <UIcon name="i-lucide-download" class="size-5" />
