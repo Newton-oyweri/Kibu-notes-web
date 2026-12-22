@@ -179,51 +179,54 @@ useSeoMeta({
 </script>
 
 <template>
-  <main v-if="unit" class="mx-auto max-w-5xl px-4 py-8 space-y-8">
+  <main
+    v-if="unit"
+    class="mx-auto max-w-7xl px-4 py-8 lg:grid lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)] lg:items-start lg:gap-8"
+  >
+    <aside class="space-y-6 lg:sticky lg:top-24">
+      <!-- Unit heading -->
+      <section class="space-y-3">
+        <UBadge color="primary" variant="subtle">
+          {{ unit.code }}
+        </UBadge>
 
-    <!-- Unit heading -->
-    <section class="space-y-3">
-      <UBadge color="primary" variant="subtle">
-        {{ unit.code }}
-      </UBadge>
+        <h1 class="text-3xl font-bold tracking-tight sm:text-4xl">
+          {{ unit.title }}
+        </h1>
 
-      <h1 class="text-3xl font-bold tracking-tight sm:text-4xl">
-        {{ unit.title }}
-      </h1>
+        <p v-if="unit.description" class="text-muted leading-7">
+          {{ unit.description }}
+        </p>
 
-      <p v-if="unit.description" class="text-muted leading-7">
-        {{ unit.description }}
-      </p>
+        <p v-else class="text-muted">
+          Study notes, past papers and learning materials for {{ unit.code }}.
+        </p>
+      </section>
 
-      <p v-else class="text-muted">
-        Study notes, past papers and learning materials for {{ unit.code }}.
-      </p>
-    </section>
+      <!-- Associated programmes -->
+      <section v-if="programmes.length" class="space-y-3">
+        <h2 class="text-sm font-semibold">
+          Programmes offering this unit
+        </h2>
 
-    <!-- Associated programmes -->
-    <section v-if="programmes.length" class="space-y-3">
-      <h2 class="text-sm font-semibold">
-        Programmes offering this unit
-      </h2>
+        <div class="flex flex-wrap gap-2">
+          <UButton
+            v-for="programme in programmes"
+            :key="programme.id"
+            :to="`/programmes/${programme.code}`"
+            variant="outline"
+            color="neutral"
+            size="sm"
+          >
+            {{ programme.title }}
+          </UButton>
+        </div>
+      </section>
+    </aside>
 
-      <div class="flex flex-wrap gap-2">
-        <UButton
-          v-for="programme in programmes"
-          :key="programme.id"
-          :to="`/programmes/${programme.code}`"
-          variant="outline"
-          color="neutral"
-          size="sm"
-        >
-          {{ programme.title }}
-        </UButton>
-      </div>
-    </section>
-
-    <USeparator />
-
-    <!-- Resource discovery -->
-    <section class="space-y-5">
+    <div class="mt-8 min-w-0 space-y-8 lg:mt-0">
+      <!-- Resource discovery -->
+      <section class="space-y-5">
       <div class="space-y-1">
         <h2 class="text-2xl font-semibold">
           Learning resources
@@ -416,11 +419,12 @@ useSeoMeta({
           Clear filters
         </UButton>
       </UCard>
-    </section>
+      </section>
 
-    <footer class="text-sm text-muted">
-      Kibu Notes – Learn. Share. Grow.
-    </footer>
+      <footer class="text-sm text-muted">
+        Kibu Notes – Learn. Share. Grow.
+      </footer>
+    </div>
 
   </main>
 </template>
