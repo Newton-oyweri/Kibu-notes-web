@@ -325,6 +325,8 @@ useSeoMeta({
                 <UButton
                   v-if="resource.slug"
                   :to="`/resources/${resource.slug}`"
+                  target="_blank"
+                  rel="noopener noreferrer"
                   icon="i-lucide-eye"
                   variant="outline"
                   size="sm"
@@ -374,6 +376,8 @@ useSeoMeta({
                   <UButton
                     v-if="resource.slug"
                     :to="`/resources/${resource.slug}`"
+                    target="_blank"
+                    rel="noopener noreferrer"
                     icon="i-lucide-eye"
                     variant="outline"
                     size="sm"
